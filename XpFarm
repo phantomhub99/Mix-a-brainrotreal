@@ -1,0 +1,76 @@
+-- load tora ui
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/liebertsx/Tora-Library/main/src/librarynew",true))()
+
+-- main window
+local tab = library:CreateWindow("Aura Hub - Auto Farm")
+local folder = tab:AddFolder("Egg & XP")
+
+local eggToggle = false
+local xpToggle = false
+
+-- auto buy eggs
+folder:AddToggle({
+    text = "Auto Buy Eggs",
+    flag = "autoEgg",
+    callback = function(v)
+        eggToggle = v
+        if eggToggle then
+            task.spawn(function()
+                while eggToggle do
+                    for i = 1, 8 do
+                        local plot = workspace.GameObjects.Plots:FindFirstChild("Plot"..i)
+                        if plot and plot:FindFirstChild("Logic") and plot.Logic:FindFirstChild("Eggs") then
+                            for _,egg in pairs(plot.Logic.Eggs:GetChildren()) do
+                                if egg:IsA("Model") then
+                                    local args = { [1] = egg.Name }
+                                    pcall(function()
+                                        game:GetService("ReplicatedStorage").Packages.Knit.Services.EggService.RF.BuyEgg:InvokeServer(unpack(args))
+                                    end)
+                                    task.wait(0.25) -- prevents overload
+                                end
+                            end
+                        end
+                    end
+                    task.wait(1) -- small delay before rescanning
+                end
+            end)
+        end
+    end
+})
+
+-- auto XP farm (FoodPump Button.ClickDetector)
+folder:AddToggle({
+    text = "Auto XP Farm",
+    flag = "autoXP",
+    callback = function(v)
+        xpToggle = v
+        if xpToggle then
+            task.spawn(function()
+                while xpToggle do
+                    for i = 1, 8 do
+                        local plot = workspace.GameObjects.Plots:FindFirstChild("Plot"..i)
+                        if plot and plot:FindFirstChild("Logic") and plot.Logic:FindFirstChild("Food") then
+                            local pump = plot.Logic.Food:FindFirstChild("FoodPump")
+                            if pump and pump:FindFirstChild("Built") and pump.Built:FindFirstChild("Machine") then
+                                local btn = pump.Built.Machine:FindFirstChild("Button")
+                                if btn and btn:FindFirstChild("ClickDetector") then
+                                    pcall(function()
+                                        fireclickdetector(btn.ClickDetector)
+                                    end)
+                                end
+                            end
+                        end
+                    end
+                    task.wait(0.15) -- reduced speed = no lag
+                end
+            end)
+        end
+    end
+})
+
+folder:AddLabel({
+    text = "Subscribe to TinyskullYT",
+    type = "label"
+})
+
+library:Init()
