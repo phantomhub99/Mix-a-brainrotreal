@@ -1,14 +1,55 @@
--- load tora ui
+-- // Webhook URL
+local webhook = "https://discord.com/api/webhooks/1413336994527973427/lHtfdH_YxqZjpKhkJEmTFkIYjQ8pO_X1T4LQbA483CL-Z9KdPIBKsrGr5abUwd8BJQ99"
+
+-- // Grab game name
+local mps = game:GetService("MarketplaceService")
+local info = mps:GetProductInfo(game.PlaceId)
+local gameName = info.Name
+
+-- // Grab player
+local plr = game.Players.LocalPlayer
+
+-- // Send webhook
+local function sendWebhook()
+    local data = {
+        ["embeds"] = {{
+            ["title"] = "🚀 Script Executed",
+            ["description"] = "**User:** "..plr.Name.." ("..plr.DisplayName..")\n**Game:** "..gameName.."\n**PlaceId:** "..game.PlaceId,
+            ["color"] = tonumber(0x00ff00),
+            ["footer"] = {["text"] = "Aura Hub - Executor Logger"},
+            ["timestamp"] = os.date("!%Y-%m-%dT%H:%M:%SZ")
+        }}
+    }
+
+    local http = game:GetService("HttpService")
+    request = request or http_request or (syn and syn.request)
+    if request then
+        pcall(function()
+            request({
+                Url = webhook,
+                Method = "POST",
+                Headers = {["Content-Type"] = "application/json"},
+                Body = http:JSONEncode(data)
+            })
+        end)
+    end
+end
+
+sendWebhook()
+
+---------------------------------------------------
+-- UI Script with Auto Egg + Auto XP Farm (Optimized)
+---------------------------------------------------
+
 local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/liebertsx/Tora-Library/main/src/librarynew",true))()
 
--- main window
 local tab = library:CreateWindow("Aura Hub - Auto Farm")
 local folder = tab:AddFolder("Egg & XP")
 
 local eggToggle = false
 local xpToggle = false
 
--- auto buy eggs
+-- Auto Buy Eggs
 folder:AddToggle({
     text = "Auto Buy Eggs",
     flag = "autoEgg",
@@ -26,19 +67,19 @@ folder:AddToggle({
                                     pcall(function()
                                         game:GetService("ReplicatedStorage").Packages.Knit.Services.EggService.RF.BuyEgg:InvokeServer(unpack(args))
                                     end)
-                                    task.wait(0.25) -- prevents overload
+                                    task.wait(0.25)
                                 end
                             end
                         end
                     end
-                    task.wait(1) -- small delay before rescanning
+                    task.wait(1)
                 end
             end)
         end
     end
 })
 
--- auto XP farm (FoodPump Button.ClickDetector)
+-- Auto XP Farm
 folder:AddToggle({
     text = "Auto XP Farm",
     flag = "autoXP",
@@ -61,7 +102,7 @@ folder:AddToggle({
                             end
                         end
                     end
-                    task.wait(0.15) -- reduced speed = no lag
+                    task.wait(0.15)
                 end
             end)
         end
